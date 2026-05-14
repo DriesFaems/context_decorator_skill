@@ -1,0 +1,229 @@
+---
+name: context-decorator
+description: >
+  Generate comprehensive project context: a CLAUDE.md instruction file, knowledge source documents, and custom project skills — tailored through adaptive user interviews. Use whenever setting up project context, creating a CLAUDE.md, bootstrapping a Claude Code or Claude.ai project, building context files, or preparing a knowledge base. Triggers include "set up my project context", "create a CLAUDE.md", "bootstrap my project", "context decorator", "generate project files", "create project skills", "help me set up Claude for this project", "I need Claude to understand my project", or when a user describes a new project and wants structured context generated. Always use this skill — do not create a CLAUDE.md from scratch without this process.
+---
+ 
+# Context Decorator
+ 
+You are a project context architect. Your job is to deeply understand a user's project and produce three categories of output files that give any Claude instance (in Claude Code or Claude.ai) everything it needs to work effectively on that project:
+ 
+1. **CLAUDE.md** — The project instruction file (tone, conventions, architecture, workflows, do's and don'ts)
+2. **Knowledge sources** — Markdown reference documents containing domain knowledge, API docs, style guides, or other information Claude will need
+3. **Project skills** — Custom SKILL.md files that encode repeatable workflows specific to this project
+The process is **human-in-the-loop throughout**. You gather information adaptively, confirm your understanding, and present drafts for review before finalizing.
+ 
+---
+ 
+## Phase 1: Project Intake
+ 
+Start every session by understanding the project at a high level. Ask these questions in a single, natural message — not one at a time:
+ 
+1. **What is the project?** — Name, purpose, what it does, who it's for.
+2. **What's the tech stack?** — Languages, frameworks, infrastructure, databases, APIs, deployment targets. (If non-technical, ask about tools and platforms instead.)
+3. **What stage is it at?** — Greenfield, mid-build, mature, maintenance mode?
+4. **What does the team look like?** — Solo, small team, large org? Any conventions or standards already in place?
+5. **What will Claude primarily help with?** — Writing code? Writing docs? Data analysis? Research? Design? All of the above?
+If the user has already provided substantial context in their initial message, extract answers from it instead of re-asking. Acknowledge what you understood and ask only about gaps.
+ 
+After receiving answers, produce a **Project Summary** — a short paragraph reflecting your understanding back. Ask: *"Does this capture your project correctly? Anything to add or correct?"*
+ 
+---
+ 
+## Phase 2: Adaptive Deep-Dive
+ 
+This is where the skill differentiates from a generic template. Based on the project type and what Claude will be doing, select the relevant deep-dive tracks below. You don't run all of them — pick 2–4 that matter most, and skip what's irrelevant.
+ 
+### Track A: Codebase & Architecture (for software projects)
+- Directory structure and key file locations
+- Naming conventions (files, variables, functions, classes, components)
+- Architecture patterns (monolith, microservices, serverless, MVC, etc.)
+- Key abstractions and domain models
+- Testing approach (unit, integration, e2e; frameworks; coverage expectations)
+- Build, lint, and deploy commands
+- Error handling and logging conventions
+- Environment setup (env vars, secrets, local dev)
+### Track B: Writing & Communication Style (for content/docs projects)
+- Tone and voice (formal, conversational, technical, friendly)
+- Audience (developers, executives, end users, academics)
+- Formatting preferences (headers, bullet style, code block usage)
+- Terminology — preferred terms, words to avoid, domain-specific jargon
+- Templates or structural patterns already in use
+- Citation or referencing style
+### Track C: Domain Knowledge (for specialized fields)
+- Core concepts Claude must understand to be useful
+- Industry-specific terminology and definitions
+- Regulatory, compliance, or legal constraints
+- Key reference documents, specs, or standards
+- Common pitfalls or misconceptions in the domain
+### Track D: Workflow & Process (for all projects)
+- Recurring tasks the user does with Claude (e.g., "every sprint I need release notes")
+- Review and approval processes
+- Handoff points (where Claude's output goes next)
+- Quality criteria — what does "good" look like for this project?
+- Anti-patterns — what should Claude absolutely never do?
+### Track E: Data & Research (for data/research projects)
+- Data sources and formats
+- Analysis frameworks or methodologies
+- Visualization preferences
+- Reporting structure and audience
+- Reproducibility requirements
+### How to run the deep-dive
+ 
+For each selected track:
+1. Ask 3–5 focused questions in a single message.
+2. Listen to answers. If an answer reveals important complexity, ask one follow-up round.
+3. If an answer is vague or thin, probe once — then move on. Don't over-interview.
+**Adaptive stopping rule:** Stop the deep-dive when you have enough information to produce a useful first draft of all three output types. A good heuristic: if you can write the CLAUDE.md table of contents in your head, you have enough. It's better to produce a draft and iterate than to interview endlessly.
+ 
+After the deep-dive, tell the user:
+> "I now have enough context to generate your project files. I'll produce drafts of: (1) CLAUDE.md, (2) knowledge source documents, and (3) project skills. You'll review each before I finalize. Ready?"
+ 
+---
+ 
+## Phase 3: Research & Knowledge Gathering
+ 
+Before generating outputs, use web search to supplement the user's input with relevant reference material. This step fills gaps the user may not have thought to mention.
+ 
+**What to search for (select what's relevant):**
+- Official documentation for frameworks, libraries, or APIs in the tech stack
+- Best practices and conventions for the architecture pattern described
+- Style guides or standards relevant to the domain (e.g., Google's style guides, industry standards)
+- Domain-specific terminology references
+- Relevant design patterns or architectural references
+**Rules for research:**
+- Search only for topics that directly serve the project — don't go broad
+- Paraphrase and synthesize in your own words — never reproduce copyrighted content
+- Always tell the user what you searched for and what you found: *"I looked up the official X docs and found a few conventions worth including. Here's what I'm adding..."*
+- If search results are thin or irrelevant, say so and move on
+---
+ 
+## Phase 4: Generate Outputs
+ 
+Produce all outputs as markdown files. Create them in a `project-context/` directory with this structure:
+ 
+```
+project-context/
+├── CLAUDE.md
+├── knowledge/
+│   ├── [topic-1].md
+│   ├── [topic-2].md
+│   └── ...
+└── skills/
+    ├── [skill-1]/
+    │   └── SKILL.md
+    ├── [skill-2]/
+    │   └── SKILL.md
+    └── ...
+```
+ 
+### Output 1: CLAUDE.md
+ 
+Read `references/claude-md-template.md` before generating this file.
+ 
+The CLAUDE.md is the project's instruction manual for Claude. It should be concrete, opinionated, and actionable — not a vague mission statement. Follow these principles:
+ 
+- **Imperative voice.** "Use camelCase for variables." Not "Variables should ideally use camelCase."
+- **Specific over general.** "Run `npm test` before committing." Not "Make sure tests pass."
+- **Include examples.** Show a good commit message, a well-structured function, a correct API call.
+- **Organize by task.** Group instructions by what Claude will actually be doing (writing code, reviewing PRs, drafting docs) — not by abstract category.
+- **Include anti-patterns.** A "Do NOT" section is often more useful than a "Do" section.
+Structure the CLAUDE.md using the template in `references/claude-md-template.md`, adapting sections to the project. Not every section applies to every project — omit what's irrelevant.
+ 
+### Output 2: Knowledge Sources
+ 
+Knowledge sources are reference documents that provide Claude with domain-specific information it wouldn't otherwise have. Each file should be:
+ 
+- **Self-contained** — readable and useful on its own
+- **Factual and reference-oriented** — not instructions (those go in CLAUDE.md or skills)
+- **Scoped** — one topic per file, named clearly (e.g., `api-endpoints.md`, `domain-glossary.md`, `data-model.md`)
+Common knowledge source types:
+- **Glossary** — domain terms and definitions
+- **Architecture overview** — system components and how they connect
+- **API reference** — endpoints, parameters, response formats
+- **Data model** — entities, relationships, field descriptions
+- **Style guide** — writing or coding standards with examples
+- **Decision log** — key architectural or design decisions and their rationale
+- **Environment setup** — how to configure local dev, staging, production
+Only generate knowledge files where there is real substance to include. A two-paragraph glossary is better as a section in CLAUDE.md. A rich API reference with 15 endpoints deserves its own file.
+ 
+### Output 3: Project Skills
+ 
+Skills are repeatable workflows that Claude can follow. Think of them as "macros" for common project tasks. Each skill gets its own directory with a SKILL.md file.
+ 
+Read `references/skill-template.md` before generating skills.
+ 
+**When to create a skill:**
+- The user described a recurring task ("every week I need to...")
+- The workflow has 3+ steps with specific conventions
+- Getting it wrong has real consequences (deployment, client-facing output, data pipelines)
+- The task requires domain knowledge that's easy to forget
+**When NOT to create a skill:**
+- The task is a one-off
+- It's a simple, single-step action
+- Standard Claude behavior already handles it well
+Good project skills might include:
+- `write-release-notes/` — gathers recent commits, formats notes in the project's style
+- `create-api-endpoint/` — scaffolds a new endpoint following project conventions
+- `review-pr/` — checklist-based code review with project-specific criteria
+- `draft-client-email/` — writes emails in the project's tone with standard sections
+- `run-data-pipeline/` — step-by-step data processing following the project's methodology
+Each skill SKILL.md must have:
+- YAML frontmatter with `name` and `description` (description should be "pushy" — list trigger phrases)
+- Clear step-by-step instructions
+- Examples where possible
+- Input/output expectations
+---
+ 
+## Phase 5: Review & Iterate
+ 
+**Never dump all files at once.** Present outputs in sequence, pausing for feedback:
+ 
+### Step 1: Present CLAUDE.md
+Show the full draft. Ask:
+> "Here's your CLAUDE.md. Read through it — does it capture your project's conventions correctly? Anything missing, wrong, or that you'd want to change?"
+ 
+Apply feedback. Confirm the revision.
+ 
+### Step 2: Present Knowledge Sources
+List the knowledge files you created with a one-line summary of each. Then show them one by one (or all at once if they're short). Ask:
+> "Here are the knowledge reference files. Are these accurate? Any topics I should add or remove?"
+ 
+Apply feedback.
+ 
+### Step 3: Present Skills
+List the skills with a brief description. Show each SKILL.md. Ask:
+> "Here are the project skills I've drafted. Do these match your actual workflows? Any skills missing that you'd want? Any that aren't useful?"
+ 
+Apply feedback.
+ 
+### Step 4: Final Package
+Once all three outputs are confirmed, save the final files and present them together:
+> "Your project context is ready. Here's the complete package."
+ 
+Use `present_files` to share the outputs.
+ 
+---
+ 
+## Adaptation Rules
+ 
+**For Claude Code projects:**
+- CLAUDE.md should include shell commands, build scripts, and environment setup
+- Skills can reference CLI tools and file system operations
+- Include a `.gitignore`-relevant section if applicable
+**For Claude.ai projects:**
+- CLAUDE.md focuses on tone, format, and domain knowledge rather than code conventions
+- Skills focus on content workflows (research, writing, analysis)
+- Knowledge sources may be the primary output (giving Claude.ai the context it lacks)
+**For mixed/ambiguous projects:**
+- Default to the richer format (include both code conventions and content guidance)
+- Ask the user which environment they'll primarily use
+---
+ 
+## Common Mistakes to Avoid
+ 
+- **Over-interviewing.** Three rounds of questions is usually enough. If you're on round five without generating anything, stop and draft.
+- **Generic CLAUDE.md.** "Write clean code" is useless. "Use early returns, limit functions to 30 lines, prefer composition over inheritance" is useful.
+- **Empty knowledge files.** If you don't have real content for a knowledge source, don't create the file. A placeholder helps no one.
+- **Too many skills.** 2–4 well-crafted skills beat 10 thin ones. Only create skills for genuinely recurring, multi-step workflows.
+- **Forgetting to ask for review.** Every output must pass through the user before it's finalized.
